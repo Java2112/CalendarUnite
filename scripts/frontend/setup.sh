@@ -22,7 +22,7 @@ else
     echo ">>> [Frontend-Debian] Compilación no encontrada. Compilando en Linux nativo..."
     if ! command -v node >/dev/null 2>&1; then
         echo "Instalando Node.js..."
-        curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+        curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
         apt-get install -y nodejs
     fi
 
