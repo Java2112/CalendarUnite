@@ -29,7 +29,18 @@ class UserAdapter {
                 const liderHash = bcryptjs_1.default.hashSync('lider123', 10);
                 await database_1.pool.query(`INSERT INTO "user" (name_user, subname, email, password_hash, status, phone_number, role)
            VALUES ($1, $2, $3, $4, $5, $6, $7)`, ['Juan Pablo', 'Ríos', 'lider@unite.edu.co', liderHash, true, '3205557890', 'Lider']);
-                console.log('[UserAdapter] Usuarios iniciales sembrados en PostgreSQL con éxito.');
+                console.log('[UserAdapter] Usuarios iniciales sembrados en la base de datos con éxito.');
+            }
+            // Corrige automáticamente hashes inválidos o dummy heredados de scripts anteriores
+            const dummyHash = '$2b$10$wTfqTkg0dJc6u4f7x7WfseJ3N3gZ/6c1pG7kU67eYy8m1a1Uj5O1q';
+            const checkBroken = await database_1.pool.query('SELECT id_user, email, role FROM "user" WHERE password_hash = $1', [dummyHash]);
+            if (checkBroken.rows && checkBroken.rows.length > 0) {
+                for (const u of checkBroken.rows) {
+                    const pass = u.role === 'Admin' ? 'admin123' : (u.role === 'Bienestar' ? 'bienestar123' : 'lider123');
+                    const newHash = bcryptjs_1.default.hashSync(pass, 10);
+                    await database_1.pool.query('UPDATE "user" SET password_hash = $1 WHERE id_user = $2', [newHash, u.id_user]);
+                }
+                console.log('[UserAdapter] Contraseñas iniciales actualizadas y validadas con éxito (admin123, bienestar123, lider123).');
             }
         }
         catch (err) {

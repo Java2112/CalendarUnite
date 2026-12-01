@@ -89,6 +89,35 @@
 
         <div class="login-footer">
           <p>¿Problemas para acceder? Contacta a Soporte de Bienestar Universitario.</p>
+
+          @if (isNativeMobile) {
+            <div style="margin-top: 10px;">
+              <button
+                type="button"
+                (click)="showServerConfig = !showServerConfig"
+                style="background:none;border:none;color:var(--primary-blue);font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer;">
+                {{ showServerConfig ? 'Ocultar servidor móvil' : 'Configurar IP del servidor (:8088)' }}
+              </button>
+              @if (showServerConfig) {
+                <div style="margin-top: 8px; display: flex; gap: 6px;">
+                  <input
+                    type="url"
+                    [(ngModel)]="mobileServerUrl"
+                    name="mobileServerUrl"
+                    placeholder="http://192.168.1.X:8088"
+                    class="form-input"
+                    style="padding: 6px 10px; font-size: 13px !important;" />
+                  <button
+                    type="button"
+                    (click)="saveMobileServerUrl()"
+                    class="btn-cu-primary"
+                    style="padding: 6px 12px; min-height: 36px; font-size: 12px;">
+                    Guardar
+                  </button>
+                </div>
+              }
+            </div>
+          }
         </div>
 
       </div>

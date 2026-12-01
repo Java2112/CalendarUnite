@@ -1,7 +1,9 @@
 import { Component, Output, EventEmitter, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Capacitor } from '@capacitor/core';
 import { AuthService } from '../../services/auth.service';
+import { getMobileServerBaseUrl, setMobileServerBaseUrl } from '../../config/api.config';
 
 @Component({
   selector: 'app-login',
@@ -25,10 +27,22 @@ export class LoginComponent {
   errorMessage = signal<string | null>(null);
   isLoading = signal<boolean>(false);
 
+  // Configuración de servidor solo en app móvil nativa (Capacitor)
+  isNativeMobile = Capacitor.isNativePlatform();
+  showServerConfig = false;
+  mobileServerUrl = getMobileServerBaseUrl();
+
   constructor(
     private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  saveMobileServerUrl(): void {
+    setMobileServerBaseUrl(this.mobileServerUrl);
+    if (typeof window !== 'undefined') {
+      window.location.reload();
+    }
+  }
 
   // Alterna la visibilidad de la contraseña (texto vs contraseña)
   togglePasswordVisibility(): void {

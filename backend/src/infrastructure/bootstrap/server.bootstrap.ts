@@ -22,12 +22,12 @@ export class ServerBootstrap {
     return new Promise((resolve, reject) => {
       // Crea el servidor HTTP vinculándolo con la app Express
       const server = http.createServer(this.app);
-      // Obtiene el puerto configurado o usa 3000 por defecto
-      const PORT = Number(envs.PORT ?? 3000);
-      // Pone a escuchar el servidor en el puerto
-      server.listen(PORT).on("listening", () => {
+      // Obtiene el puerto configurado o usa 4000 por defecto
+      const PORT = Number(envs.PORT ?? 4000);
+      // Pone a escuchar el servidor en todas las interfaces de red (0.0.0.0) para admitir conexiones remotas
+      server.listen(PORT, '0.0.0.0').on("listening", () => {
         // Imprime en consola que el servidor está corriendo
-        console.log(`Server started on http://localhost:${PORT}`);
+        console.log(`[Server] Servidor backend escuchando en http://0.0.0.0:${PORT} (accesible en red local e IP de VM)`);
         // Resuelve la promesa exitosamente
         resolve(true);
       })

@@ -2,6 +2,7 @@ import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { User, UserRole, AuthResponse, LoginCredentials, CreateUserRequest, UpdateUserRequest } from '../models/user.model';
+import { getApiUrl } from '../config/api.config';
 
 // Declara el servicio disponible en toda la aplicación
 @Injectable({
@@ -9,8 +10,8 @@ import { User, UserRole, AuthResponse, LoginCredentials, CreateUserRequest, Upda
 })
 // Servicio de gestión de autenticación, sesión y administración de usuarios
 export class AuthService {
-  // URL base del backend
-  private apiUrl = 'http://localhost:3000/api';
+  // URL base dinámica del backend (soporta localhost, IPs de red local y celulares)
+  private apiUrl = getApiUrl();
   // Clave para guardar la sesión en el almacenamiento local
   private STORAGE_KEY = 'calendarunite_auth';
 

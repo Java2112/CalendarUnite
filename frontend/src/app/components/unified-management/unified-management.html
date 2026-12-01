@@ -20,6 +20,11 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               <span>Nueva Actividad</span>
             </button>
+          } @else if (activeTab === 'places' && isBienestarOrAdmin()) {
+            <button class="btn-cu-primary" (click)="openCreatePlaceModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Nuevo Espacio</span>
+            </button>
           } @else if (activeTab === 'users' && isAdmin()) {
             <button class="btn-cu-primary" (click)="openCreateUserModal()">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -280,35 +285,87 @@
       <!-- ==================================================================== -->
       @if (activeTab === 'places') {
         <div class="tab-content-area">
-          <div style="margin-bottom:16px;">
-            <p style="color:var(--text-muted); font-size:14px;">
-              Espacios físicos e instalaciones digitales registrados en la base de datos (Tabla <code>public.lugar</code>) para albergar eventos.
-            </p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:20px;">
+            <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:280px; max-width:480px;">
+              <input
+                type="text"
+                [(ngModel)]="searchPlaceQuery"
+                placeholder="Buscar espacio por nombre, edificio, aula o dirección..."
+                class="form-input"
+                style="padding:10px 14px; border:1.5px solid var(--border-color); border-radius:8px; font-size:14px; width:100%;"
+              />
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:13px; color:var(--text-muted);">
+                Espacios registrados: <strong>{{ filteredPlaces.length }}</strong>
+              </span>
+              @if (isBienestarOrAdmin()) {
+                <button class="btn-cu-primary" style="padding:8px 16px; font-size:13px;" (click)="openCreatePlaceModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Añadir Espacio</span>
+              </button>
+              }
+            </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px;">
-            @for (place of places(); track place.id_lugar) {
-              <div class="cu-card">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-                  <div style="background:var(--primary-blue-light); color:var(--primary-blue); padding:10px; border-radius:8px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px;">
+            @for (place of filteredPlaces; track place.id_lugar) {
+              <div class="cu-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <div style="background:var(--primary-blue-light); color:var(--primary-blue); padding:10px; border-radius:8px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      </div>
+                      <div>
+                        <strong style="color:var(--primary-blue-dark); font-size:16px; display:block;">
+                          {{ place.nombre }}
+                        </strong>
+                        <span style="font-size:12px; color:var(--text-muted);">ID Espacio: #{{ place.id_lugar }}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <strong style="color:var(--primary-blue-dark); font-size:16px; display:block;">
-                      {{ place.nombre }}
-                    </strong>
-                    <span style="font-size:12px; color:var(--text-muted);">ID Lugar: #{{ place.id_lugar }}</span>
+
+                  <div style="font-size:14px; color:var(--text-dark); display:flex; flex-direction:column; gap:6px; margin-bottom:16px;">
+                    <div><strong>Edificio:</strong> {{ place.edificio || 'Campus General' }}</div>
+                    <div><strong>Aula / Salón:</strong> {{ place.aula || 'General' }}</div>
+                    <div style="color:var(--text-muted); font-size:13px; display:flex; align-items:center; gap:6px;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>{{ place.direccion || 'Sede Principal' }}</span>
+                    </div>
                   </div>
                 </div>
 
-                <div style="font-size:14px; color:var(--text-dark); display:flex; flex-direction:column; gap:6px;">
-                  <div><strong>Edificio:</strong> {{ place.edificio || 'Campus General' }}</div>
-                  <div><strong>Aula / Espacio:</strong> {{ place.aula || 'General' }}</div>
-                  <div style="color:var(--text-muted); font-size:13px; display:flex; align-items:center; gap:6px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span>{{ place.direccion || 'Sede Principal' }}</span>
-                  </div>
+                <!-- Botones de Acción (Editar / Eliminar con RBAC: Solo Admin y Bienestar) -->
+                <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--border-color); padding-top:12px; margin-top:8px;">
+                  @if (isBienestarOrAdmin()) {
+                    <button
+                      class="btn-cu-outline"
+                      style="padding:6px 12px; font-size:12px;"
+                      (click)="openEditPlaceModal(place)"
+                      title="Editar espacio físico"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      class="btn-cu-danger-outline"
+                      style="padding:6px 12px; font-size:12px;"
+                      (click)="confirmDeletePlace(place)"
+                      title="Eliminar espacio del campus"
+                    >
+                      Eliminar
+                    </button>
+                  } @else {
+                    <span style="font-size:12px; color:var(--text-muted); font-style:italic; padding:4px 8px; background:#f8fafc; border-radius:4px;">
+                      Solo lectura
+                    </span>
+                  }
                 </div>
+              </div>
+            }
+            @if (filteredPlaces.length === 0) {
+              <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-muted); background:white; border-radius:12px; border:1px dashed var(--border-color);">
+                No se encontraron lugares o espacios físicos que coincidan con la búsqueda.
               </div>
             }
           </div>
@@ -943,6 +1000,119 @@
                   <span>Subiendo archivo...</span>
                 } @else {
                   <span>Subir y Publicar</span>
+                }
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    }
+
+    <!-- Modal de Creación / Edición de Lugares y Espacios Físicos -->
+    @if (isPlaceModalOpen) {
+      <div class="modal-backdrop" (click)="closePlaceModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()" style="max-width:540px; width:92%; background:white; border-radius:16px; padding:24px; box-shadow:var(--shadow-lg); border:1.5px solid var(--primary-blue);">
+          
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1.5px solid var(--border-color); padding-bottom:12px;">
+            <div>
+              <h2 style="font-size:1.25rem; font-weight:800; color:var(--primary-blue); margin:0;">
+                {{ selectedPlaceToEdit ? 'Editar Espacio / Lugar' : 'Nuevo Espacio / Lugar Físico' }}
+              </h2>
+              <span style="font-size:12px; color:var(--text-muted);">
+                Gestione las ubicaciones físicas del campus para la asignación en eventos y actividades.
+              </span>
+            </div>
+            <button (click)="closePlaceModal()" style="background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:20px; font-weight:700;">✕</button>
+          </div>
+
+          <form (ngSubmit)="savePlace()" style="display:flex; flex-direction:column; gap:16px;">
+            
+            <!-- Nombre del Espacio -->
+            <div>
+              <label style="display:block; font-size:13px; font-weight:700; color:var(--text-dark); margin-bottom:6px;">
+                Nombre del Espacio / Auditorio / Aula *
+              </label>
+              <input
+                type="text"
+                [(ngModel)]="placeFormNombre"
+                name="placeNombre"
+                placeholder="Ej: Auditorio Bloque A"
+                class="form-input"
+                style="width:100%; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:8px; font-size:14px;"
+                required
+              />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <!-- Edificio / Bloque -->
+              <div>
+                <label style="display:block; font-size:13px; font-weight:700; color:var(--text-dark); margin-bottom:6px;">
+                  Edificio / Bloque
+                </label>
+                <input
+                  type="text"
+                  [(ngModel)]="placeFormEdificio"
+                  name="placeEdificio"
+                  placeholder="Ej: Bloque Central"
+                  class="form-input"
+                  style="width:100%; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:8px; font-size:14px;"
+                />
+              </div>
+
+              <!-- Aula / Salón -->
+              <div>
+                <label style="display:block; font-size:13px; font-weight:700; color:var(--text-dark); margin-bottom:6px;">
+                  Aula / Salón / Sala
+                </label>
+                <input
+                  type="text"
+                  [(ngModel)]="placeFormAula"
+                  name="placeAula"
+                  placeholder="Ej: Aula Magna 301"
+                  class="form-input"
+                  style="width:100%; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:8px; font-size:14px;"
+                />
+              </div>
+            </div>
+
+            <!-- Dirección / Referencia de Campus -->
+            <div>
+              <label style="display:block; font-size:13px; font-weight:700; color:var(--text-dark); margin-bottom:6px;">
+                Dirección / Referencia de Campus
+              </label>
+              <input
+                type="text"
+                [(ngModel)]="placeFormDireccion"
+                name="placeDireccion"
+                placeholder="Ej: Sede Principal, Calle 10 # 5-20"
+                class="form-input"
+                style="width:100%; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:8px; font-size:14px;"
+              />
+            </div>
+
+            <!-- Botones de Acción -->
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+              <button
+                type="button"
+                (click)="closePlaceModal()"
+                class="btn-cu-outline"
+                style="padding:10px 18px; font-size:14px;"
+                [disabled]="isSavingPlace"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                class="btn-cu-primary"
+                style="padding:10px 20px; font-size:14px;"
+                [disabled]="isSavingPlace || !placeFormNombre.trim()"
+              >
+                @if (isSavingPlace) {
+                  <span>Guardando...</span>
+                } @else {
+                  <span>{{ selectedPlaceToEdit ? 'Actualizar Lugar' : 'Guardar Lugar' }}</span>
                 }
               </button>
             </div>

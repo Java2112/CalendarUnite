@@ -320,3 +320,20 @@
     .btn-close-footer:hover {
       background: var(--primary-blue-dark);
     }
+
+    @media (max-width: 768px) {
+      .viewer-container.protected-viewer,
+      .embedded-iframe.protected-media {
+        min-height: 55vh;
+      }
+      .viewer-modal-footer {
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+        padding: 0.85rem 1rem;
+      }
+      .btn-close-footer {
+        width: 100%;
+        min-height: 44px;
+      }
+    }

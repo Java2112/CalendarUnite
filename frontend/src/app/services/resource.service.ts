@@ -2,14 +2,15 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap, catchError } from 'rxjs';
 import { ResourceItem } from '../models/resource.model';
+import { getApiUrl, getUploadsUrl } from '../config/api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 // Servicio para gestionar el listado y subida de recursos públicos institucionales
 export class ResourceService {
-  // URL base del backend
-  private apiUrl = 'http://localhost:3000/api/recursos';
+  // URL base dinámica del backend (soporta localhost, IPs de red local y celulares)
+  private apiUrl = getApiUrl('recursos');
 
   // Arreglo inicial de datos institucionales con archivos locales
   private mockResources: ResourceItem[] = [
@@ -20,7 +21,7 @@ export class ResourceService {
       fileType: 'pdf',
       uploadedByRole: 'Bienestar',
       uploaderName: 'Coordinación de Bienestar',
-      fileUrl: 'http://localhost:3000/uploads/reglamento-estudiantil-2026.pdf',
+      fileUrl: getUploadsUrl('/uploads/reglamento-estudiantil-2026.pdf'),
       description: 'Documento oficial con el conjunto de derechos, deberes, procesos disciplinarios y normas académicas aplicables a todos los estudiantes matriculados en Uniempresarial.',
       date: '2026-02-15',
       size: '2.5 MB'
@@ -44,7 +45,7 @@ export class ResourceService {
       fileType: 'pdf',
       uploadedByRole: 'Lider',
       uploaderName: 'Representación Estudiantil',
-      fileUrl: 'http://localhost:3000/uploads/reglamento-estudiantil-2026.pdf',
+      fileUrl: getUploadsUrl('/uploads/reglamento-estudiantil-2026.pdf'),
       description: 'Pautas y estatutos para la conformación de grupos de interés, semilleros y comités liderados por estudiantes.',
       date: '2026-01-20',
       size: '1.4 MB'

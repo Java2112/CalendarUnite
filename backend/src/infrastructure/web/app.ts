@@ -37,8 +37,11 @@ import { UpdateUserUseCase } from '../../application/use-cases/users/UpdateUserU
 import { ToggleUserStatusUseCase } from '../../application/use-cases/users/ToggleUserStatusUseCase';
 
 import path from 'path';
-// Importa el caso de uso para consultar lugares
+// Importa los casos de uso para catálogo de lugares
 import { GetPlacesUseCase } from '../../application/use-cases/places/GetPlacesUseCase';
+import { CreatePlaceUseCase } from '../../application/use-cases/places/CreatePlaceUseCase';
+import { UpdatePlaceUseCase } from '../../application/use-cases/places/UpdatePlaceUseCase';
+import { DeletePlaceUseCase } from '../../application/use-cases/places/DeletePlaceUseCase';
 // Importa el caso de uso para consultar recursos públicos
 import { GetResourcesUseCase } from '../../application/use-cases/resources/GetResourcesUseCase';
 // Importa el caso de uso para crear recursos públicos
@@ -122,8 +125,11 @@ export function createApp(): Application {
   // Instancia el caso de uso de alternar estado de usuario
   const toggleUserStatusUseCase = new ToggleUserStatusUseCase(userAdapter);
 
-  // Instancia el caso de uso para listar lugares
+  // Instancia los casos de uso para gestión completa de lugares (CRUD)
   const getPlacesUseCase = new GetPlacesUseCase(placeAdapter);
+  const createPlaceUseCase = new CreatePlaceUseCase(placeAdapter);
+  const updatePlaceUseCase = new UpdatePlaceUseCase(placeAdapter);
+  const deletePlaceUseCase = new DeletePlaceUseCase(placeAdapter);
   // Instancia el caso de uso para consultar recursos públicos
   const getResourcesUseCase = new GetResourcesUseCase(resourceAdapter);
   // Instancia el caso de uso para crear y subir recursos públicos
@@ -148,8 +154,13 @@ export function createApp(): Application {
     deleteEventUseCase
   );
 
-  // Instancia el controlador de lugares con su caso de uso
-  const placeController = new PlaceController(getPlacesUseCase);
+  // Instancia el controlador de lugares con soporte CRUD completo
+  const placeController = new PlaceController(
+    getPlacesUseCase,
+    createPlaceUseCase,
+    updatePlaceUseCase,
+    deletePlaceUseCase
+  );
 
   // Instancia el controlador de recursos públicos con sus casos de uso
   const resourceController = new ResourceController(getResourcesUseCase, createResourceUseCase);

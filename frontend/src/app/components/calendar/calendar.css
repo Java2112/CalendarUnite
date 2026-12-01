@@ -608,5 +608,17 @@
 }
 
 @media (max-width: 768px) {
-  .hero-content h1 { font-size: 1.6rem; }
+  .hero-content h1 { font-size: 1.5rem; }
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .calendar-card {
+    padding: 1rem;
+  }
+  .calendar-day-cell {
+    min-height: 52px;
+    padding: 4px;
+    font-size: 0.8rem;
+  }
 }

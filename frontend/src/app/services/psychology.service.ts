@@ -11,14 +11,15 @@ import {
   PsychologistProfile,
   PsychologyStats
 } from '../models/psychology.model';
+import { getApiUrl } from '../config/api.config';
 
 // Servicio inyectable global para la gestión de citas de psicología y salud mental
 @Injectable({
   providedIn: 'root'
 })
 export class PsychologyService {
-  // URL base de la API REST del backend
-  private readonly apiUrl = 'http://localhost:3000/api/psychology';
+  // URL base dinámica del backend (soporta localhost, IPs de red local y celulares)
+  private readonly apiUrl = getApiUrl('psychology');
 
   // Señal reactiva que almacena la lista de citas de psicología
   meetings = signal<PsychologyMeeting[]>([]);

@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PlaceAdapter = void 0;
 // Importa el pool de conexiones a la base de datos
 const database_1 = require("../config/database");
-// Adaptador de infraestructura para persistencia de lugares en PostgreSQL
+// Adaptador de infraestructura para persistencia de lugares en la base de datos
 class PlaceAdapter {
     // Constructor que siembra lugares iniciales si la tabla está vacía
     constructor() {
@@ -28,12 +28,12 @@ class PlaceAdapter {
                 for (const p of initialPlaces) {
                     await database_1.pool.query('INSERT INTO site (name, address, building, classroom) VALUES ($1, $2, $3, $4)', p);
                 }
-                console.log('[PlaceAdapter] Lugares/Sitios iniciales sembrados en PostgreSQL con éxito.');
+                console.log('[PlaceAdapter] Lugares/Sitios iniciales sembrados en la base de datos con éxito.');
             }
         }
         catch (err) {
             // Registra advertencia si falla la inicialización
-            console.warn('[PlaceAdapter] Advertencia al verificar/sembrar sitios en PostgreSQL:', err.message);
+            console.warn('[PlaceAdapter] Advertencia al verificar/sembrar sitios en la base de datos:', err.message);
         }
     }
     // Mapea una fila de la tabla site a la entidad Place del dominio
@@ -61,11 +61,29 @@ class PlaceAdapter {
     // Crea un nuevo registro de lugar en la base de datos
     async create(placeData) {
         const res = await database_1.pool.query('INSERT INTO site (name, address, building, classroom) VALUES ($1, $2, $3, $4) RETURNING id_site', [placeData.nombre, placeData.direccion || null, placeData.edificio || null, placeData.aula || null]);
-        const created = await this.findById(res.rows[0].id_site);
+        const newId = res.rows[0]?.id_site || res.rows[0]?.id;
+        const created = await this.findById(Number(newId));
         if (!created) {
-            throw new Error('Error al recuperar el sitio creado en PostgreSQL');
+            throw new Error('Error al recuperar el sitio creado');
         }
         return created;
+    }
+    // Actualiza los datos de un lugar existente
+    async update(id, placeData) {
+        const existing = await this.findById(id);
+        if (!existing)
+            return null;
+        const name = placeData.nombre !== undefined ? placeData.nombre : existing.nombre;
+        const address = placeData.direccion !== undefined ? placeData.direccion : existing.direccion;
+        const building = placeData.edificio !== undefined ? placeData.edificio : existing.edificio;
+        const classroom = placeData.aula !== undefined ? placeData.aula : existing.aula;
+        await database_1.pool.query('UPDATE site SET name = $1, address = $2, building = $3, classroom = $4 WHERE id_site = $5', [name, address, building, classroom, Number(id)]);
+        return this.findById(id);
+    }
+    // Elimina un lugar por su identificador
+    async delete(id) {
+        const res = await database_1.pool.query('DELETE FROM site WHERE id_site = $1', [Number(id)]);
+        return (res.rowCount ?? 0) > 0;
     }
 }
 exports.PlaceAdapter = PlaceAdapter;

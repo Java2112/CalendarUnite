@@ -34,6 +34,15 @@ export class UnifiedManagementComponent implements OnInit {
 
   // Filtro y datos para gestión de recursos locales
   searchResourceQuery: string = '';
+  // Filtros y modal para gestión de lugares / espacios físicos (CRUD)
+  searchPlaceQuery: string = '';
+  isPlaceModalOpen: boolean = false;
+  selectedPlaceToEdit: Place | null = null;
+  placeFormNombre: string = '';
+  placeFormEdificio: string = '';
+  placeFormAula: string = '';
+  placeFormDireccion: string = '';
+  isSavingPlace: boolean = false;
   isUploadModalOpen: boolean = false;
   isUploading: boolean = false;
   selectedUploadFile: File | null = null;
@@ -86,6 +95,13 @@ export class UnifiedManagementComponent implements OnInit {
     }
   }
 
+  loadPlaces(): void {
+    this.eventService.loadPlaces().subscribe({
+      next: (data) => this.places.set(data),
+      error: () => {}
+    });
+  }
+
   loadUsers(): void {
     this.authService.getUsers().subscribe({
       next: (data) => this.users.set(data),
@@ -132,6 +148,20 @@ export class UnifiedManagementComponent implements OnInit {
     }
 
     return list;
+  }
+
+  get filteredPlaces(): Place[] {
+    const list = this.eventService.places().length > 0 ? this.eventService.places() : this.places();
+    if (!this.searchPlaceQuery.trim()) {
+      return list;
+    }
+    const q = this.searchPlaceQuery.toLowerCase().trim();
+    return list.filter(p =>
+      (p.nombre || '').toLowerCase().includes(q) ||
+      (p.edificio || '').toLowerCase().includes(q) ||
+      (p.aula || '').toLowerCase().includes(q) ||
+      (p.direccion || '').toLowerCase().includes(q)
+    );
   }
 
   get filteredUsers(): User[] {
@@ -245,6 +275,107 @@ export class UnifiedManagementComponent implements OnInit {
         },
         error: (err) => {
           this.showError(err.error?.error || 'Error al eliminar usuario.');
+        }
+      });
+    }
+  }
+
+  // -------------------------
+  // GESTIÓN DE LUGARES / ESPACIOS (CRUD)
+  // -------------------------
+  openCreatePlaceModal(): void {
+    if (!this.isBienestarOrAdmin()) {
+      this.showError('Solo el Administrador o Bienestar Universitario pueden gestionar los espacios del campus.');
+      return;
+    }
+    this.selectedPlaceToEdit = null;
+    this.placeFormNombre = '';
+    this.placeFormEdificio = '';
+    this.placeFormAula = '';
+    this.placeFormDireccion = '';
+    this.isPlaceModalOpen = true;
+  }
+
+  openEditPlaceModal(place: Place): void {
+    if (!this.isBienestarOrAdmin()) {
+      this.showError('Solo el Administrador o Bienestar Universitario pueden modificar los espacios del campus.');
+      return;
+    }
+    this.selectedPlaceToEdit = place;
+    this.placeFormNombre = place.nombre || '';
+    this.placeFormEdificio = place.edificio || '';
+    this.placeFormAula = place.aula || '';
+    this.placeFormDireccion = place.direccion || '';
+    this.isPlaceModalOpen = true;
+  }
+
+  closePlaceModal(): void {
+    this.isPlaceModalOpen = false;
+    this.selectedPlaceToEdit = null;
+    this.isSavingPlace = false;
+  }
+
+  savePlace(): void {
+    if (!this.isBienestarOrAdmin()) {
+      this.showError('No tienes permisos suficientes para modificar los espacios físicos del campus.');
+      return;
+    }
+    if (!this.placeFormNombre.trim()) {
+      this.showError('El nombre del espacio o lugar es obligatorio.');
+      return;
+    }
+
+    this.isSavingPlace = true;
+    const placePayload = {
+      nombre: this.placeFormNombre.trim(),
+      edificio: this.placeFormEdificio.trim() || null,
+      aula: this.placeFormAula.trim() || null,
+      direccion: this.placeFormDireccion.trim() || null
+    };
+
+    if (this.selectedPlaceToEdit) {
+      const id = this.selectedPlaceToEdit.id_lugar;
+      this.eventService.updatePlace(id, placePayload).subscribe({
+        next: (res) => {
+          this.isSavingPlace = false;
+          this.closePlaceModal();
+          this.showSuccess(`Lugar "${res.data?.nombre || this.placeFormNombre}" actualizado correctamente.`);
+          this.loadPlaces();
+        },
+        error: (err) => {
+          this.isSavingPlace = false;
+          this.showError(err.error?.error || 'Error al actualizar el lugar.');
+        }
+      });
+    } else {
+      this.eventService.createPlace(placePayload).subscribe({
+        next: (res) => {
+          this.isSavingPlace = false;
+          this.closePlaceModal();
+          this.showSuccess(`Nuevo espacio "${res.data?.nombre || this.placeFormNombre}" creado exitosamente.`);
+          this.loadPlaces();
+        },
+        error: (err) => {
+          this.isSavingPlace = false;
+          this.showError(err.error?.error || 'Error al crear el lugar.');
+        }
+      });
+    }
+  }
+
+  confirmDeletePlace(place: Place): void {
+    if (!this.isBienestarOrAdmin()) {
+      this.showError('Solo el Administrador o Bienestar Universitario pueden eliminar espacios del campus.');
+      return;
+    }
+    if (confirm(`¿Estás seguro de eliminar el espacio "${place.nombre}"? Si hay eventos asignados a este lugar, su referencia quedará por definir.`)) {
+      this.eventService.deletePlace(place.id_lugar).subscribe({
+        next: () => {
+          this.showSuccess(`Espacio "${place.nombre}" eliminado correctamente.`);
+          this.loadPlaces();
+        },
+        error: (err) => {
+          this.showError(err.error?.error || 'Error al eliminar el lugar.');
         }
       });
     }

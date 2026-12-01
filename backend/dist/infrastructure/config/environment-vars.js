@@ -13,7 +13,7 @@ function validateEnvVars(vars) {
     const envSchema = joi_1.default
         .object({
         // Valida el puerto HTTP
-        PORT: joi_1.default.number().default(3000),
+        PORT: joi_1.default.number().default(4000),
         // Valida el host de la BD
         DB_HOST: joi_1.default.string().default('localhost'),
         // Valida el puerto de la BD

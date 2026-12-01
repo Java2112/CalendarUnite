@@ -18,6 +18,9 @@ backend/uploads/*
 *.log
 npm-debug.log*
 
+# Vagrant VM state
+.vagrant/
+
 # OS Files
 .DS_Store
 Thumbs.db

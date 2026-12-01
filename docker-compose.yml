@@ -1,0 +1,77 @@
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: calendarunite-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: calendarunite
+      MYSQL_USER: kuiner
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/db/init_mysql.sql:/docker-entrypoint-initdb.d/init_mysql.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u kuiner -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - red-data
+    restart: unless-stopped
+
+  backend:
+    image: karma3839jvs/calendarunite-backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: calendarunite-backend
+    ports:
+      - "4000:4000"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DB_HOST: mysql-db
+      DB_PORT: 3306
+      DB_TYPE: mysql
+      DB_USER: kuiner
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: calendarunite
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGIN: "*"
+    volumes:
+      - backend_uploads:/app/uploads
+    networks:
+      - red-app
+      - red-data
+    restart: unless-stopped
+
+  frontend:
+    image: karma3839jvs/calendarunite-frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: calendarunite-frontend
+    ports:
+      - "8088:80"
+    depends_on:
+      - backend
+    networks:
+      - red-app
+    restart: unless-stopped
+
+networks:
+  red-app:
+    driver: bridge
+  red-data:
+    driver: bridge
+    internal: true
+
+volumes:
+  mysql_data:
+  backend_uploads:

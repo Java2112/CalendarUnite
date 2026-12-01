@@ -39,7 +39,7 @@ function validateEnvVars(vars: NodeJS.ProcessEnv): ValidationEnvironmentVars {
   const envSchema = joi
     .object({
       // Valida el puerto HTTP
-      PORT: joi.number().default(3000),
+      PORT: joi.number().default(4000),
       // Valida el host de la BD
       DB_HOST: joi.string().default('localhost'),
       // Valida el puerto de la BD

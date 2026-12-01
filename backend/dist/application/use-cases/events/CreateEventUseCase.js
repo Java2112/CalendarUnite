@@ -38,7 +38,7 @@ class CreateEventUseCase {
             hora_fin: dto.hora_fin || null,
             estado: dto.estado || 'Activo',
             id_lugar: Number(dto.id_lugar),
-            id_responsable: Number(currentUser.id_usuario),
+            id_responsable: Number(currentUser?.id_usuario || currentUser?.id || 1),
             category: dto.category || 'General',
             totalSpots: dto.totalSpots || 50,
             availableSpots: dto.totalSpots || 50

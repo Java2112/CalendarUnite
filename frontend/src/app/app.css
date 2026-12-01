@@ -156,3 +156,10 @@
     gap: 28px;
   }
 }
+
+@media (max-width: 768px) {
+  .app-footer {
+    padding: 32px 16px calc(80px + env(safe-area-inset-bottom)) 16px;
+    margin-top: 32px;
+  }
+}

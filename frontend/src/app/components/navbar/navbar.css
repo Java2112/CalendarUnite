@@ -209,11 +209,57 @@
 }
 
 @media (max-width: 768px) {
+  .navbar-header {
+    padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
   .hide-mobile { display: none; }
-  .nav-tab-btn span { display: none; }
-  .nav-tab-btn { padding: 8px 10px; }
   .brand-sub { display: none; }
-  .brand-logo-img { height: 32px; max-width: 140px; }
-  .brand-divider { height: 22px; }
-  .brand-name { font-size: 1.05rem; }
+  .brand-logo-img { height: 30px; max-width: 120px; }
+  .brand-divider { height: 20px; }
+  .brand-name { font-size: 1rem; }
+
+  /* Barra de navegación inferior fija estilo App Móvil */
+  .nav-links {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1.5px solid var(--border-color, #e2e8f0);
+    box-shadow: 0 -4px 16px rgba(14, 31, 135, 0.1);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 250;
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+  }
+
+  .nav-tab-btn {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    font-size: 11px;
+    border-radius: 8px;
+    min-height: 46px;
+  }
+
+  .nav-tab-btn span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 78px;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .logout-btn {
+    padding: 6px 10px;
+  }
 }

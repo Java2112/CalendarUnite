@@ -4,6 +4,7 @@ import { Observable, tap, catchError, throwError } from 'rxjs';
 import { EventItem, RegisterAttendeeRequest, EventStats, CreateEventRequest, UpdateEventRequest } from '../models/event.model';
 import { Place } from '../models/place.model';
 import { AuthService } from './auth.service';
+import { getApiUrl } from '../config/api.config';
 
 // Declara el servicio inyectable a nivel raíz
 @Injectable({
@@ -11,8 +12,8 @@ import { AuthService } from './auth.service';
 })
 // Servicio que gestiona la carga, creación, edición, eliminación y registro de eventos
 export class EventService {
-  // URL base del backend
-  private apiUrl = 'http://localhost:3000/api';
+  // URL base dinámica del backend (soporta localhost, IPs de red local y celulares)
+  private apiUrl = getApiUrl();
 
   // Señal reactiva con la lista de eventos
   public events = signal<EventItem[]>([]);
@@ -64,7 +65,7 @@ export class EventService {
         },
         error: (err) => {
           this.isLoading.set(false);
-          this.backendError.set('No se pudo establecer conexión con el servidor Backend en http://localhost:3000. Por favor verifica que esté encendido.');
+          this.backendError.set('No se pudo establecer conexión con el servidor Backend en el puerto 4000. Por favor verifica que esté encendido.');
         }
       }),
       catchError((err) => throwError(() => err))
@@ -76,6 +77,48 @@ export class EventService {
     return this.http.get<Place[]>(`${this.apiUrl}/places`).pipe(
       tap((data) => {
         this.places.set(data);
+      })
+    );
+  }
+
+  // Crea un nuevo lugar o espacio físico en el campus
+  createPlace(placeData: Omit<Place, 'id_lugar'>): Observable<{ success: boolean; data: Place }> {
+    return this.http.post<{ success: boolean; data: Place }>(
+      `${this.apiUrl}/places`,
+      placeData,
+      { headers: this.authService.getAuthHeaders() }
+    ).pipe(
+      tap((res) => {
+        if (res && res.data) {
+          this.places.update(list => [...list, res.data]);
+        }
+      })
+    );
+  }
+
+  // Actualiza los datos de un lugar existente
+  updatePlace(id: number | string, placeData: Partial<Place>): Observable<{ success: boolean; data: Place }> {
+    return this.http.put<{ success: boolean; data: Place }>(
+      `${this.apiUrl}/places/${id}`,
+      placeData,
+      { headers: this.authService.getAuthHeaders() }
+    ).pipe(
+      tap((res) => {
+        if (res && res.data) {
+          this.places.update(list => list.map(p => p.id_lugar === Number(id) ? res.data : p));
+        }
+      })
+    );
+  }
+
+  // Elimina un lugar del campus
+  deletePlace(id: number | string): Observable<{ success: boolean; message: string }> {
+    return this.http.delete<{ success: boolean; message: string }>(
+      `${this.apiUrl}/places/${id}`,
+      { headers: this.authService.getAuthHeaders() }
+    ).pipe(
+      tap(() => {
+        this.places.update(list => list.filter(p => p.id_lugar !== Number(id)));
       })
     );
   }

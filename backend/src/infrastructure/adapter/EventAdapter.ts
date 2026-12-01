@@ -205,7 +205,43 @@ export class EventAdapter implements EventPort {
 
     const res = await pool.query(sql, params);
     const mapped = res.rows.map((r: any) => this.mapRowToEvent(r));
-    return Promise.all(mapped.map(e => this.enrichEvent(e)));
+
+    // Optimización de alta velocidad: precarga catálogos en lote para evitar N+1 queries que saturan el pool
+    const placesMap = new Map<number, any>();
+    const usersMap = new Map<number, any>();
+    try {
+      if (this.placeAdapter) {
+        const allPlaces = await this.placeAdapter.findAll();
+        allPlaces.forEach(p => placesMap.set(Number(p.id_lugar), p));
+      }
+      if (this.userAdapter) {
+        const allUsers = await this.userAdapter.findAll();
+        allUsers.forEach(u => usersMap.set(Number(u.id_usuario), u));
+      }
+    } catch (err: any) {
+      console.warn('[EventAdapter] Error en precarga de catálogos:', err.message);
+    }
+
+    return mapped.map(e => {
+      const copy = { ...e };
+      if (copy.id_lugar && placesMap.has(Number(copy.id_lugar))) {
+        const place = placesMap.get(Number(copy.id_lugar));
+        copy.lugar = place;
+        copy.location = `${place.nombre} (${place.edificio || ''} ${place.aula || ''})`.trim();
+      }
+      if (copy.id_responsable && usersMap.has(Number(copy.id_responsable))) {
+        const u = usersMap.get(Number(copy.id_responsable));
+        copy.responsable = {
+          id_usuario: u.id_usuario,
+          nombre: u.nombre,
+          apellido: u.apellido,
+          correo: u.correo,
+          rol: u.rol
+        };
+        copy.organizer = `${u.nombre} ${u.apellido} (${u.rol})`;
+      }
+      return copy;
+    });
   }
 
   // Consulta un evento por su ID
@@ -246,9 +282,13 @@ export class EventAdapter implements EventPort {
       ]
     );
 
-    const created = await this.findById(res.rows[0].id_event);
+    const eventId = res.rows && res.rows[0] ? (res.rows[0].id_event || res.rows[0].id) : null;
+    if (!eventId) {
+      throw new Error('No se pudo recuperar el ID del evento creado');
+    }
+    const created = await this.findById(eventId);
     if (!created) {
-      throw new Error('No se pudo recuperar el evento creado en PostgreSQL');
+      throw new Error('No se pudo recuperar el evento creado');
     }
     return created;
   }

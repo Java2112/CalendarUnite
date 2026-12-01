@@ -5,7 +5,7 @@ import { Place } from '../../domain/Place';
 // Importa el pool de conexiones a la base de datos
 import { pool } from '../config/database';
 
-// Adaptador de infraestructura para persistencia de lugares en PostgreSQL
+// Adaptador de infraestructura para persistencia de lugares en la base de datos
 export class PlaceAdapter implements PlacePort {
   // Constructor que siembra lugares iniciales si la tabla está vacía
   constructor() {
@@ -35,11 +35,11 @@ export class PlaceAdapter implements PlacePort {
             p
           );
         }
-        console.log('[PlaceAdapter] Lugares/Sitios iniciales sembrados en PostgreSQL con éxito.');
+        console.log('[PlaceAdapter] Lugares/Sitios iniciales sembrados en la base de datos con éxito.');
       }
     } catch (err: any) {
       // Registra advertencia si falla la inicialización
-      console.warn('[PlaceAdapter] Advertencia al verificar/sembrar sitios en PostgreSQL:', err.message);
+      console.warn('[PlaceAdapter] Advertencia al verificar/sembrar sitios en la base de datos:', err.message);
     }
   }
 
@@ -74,10 +74,35 @@ export class PlaceAdapter implements PlacePort {
       [placeData.nombre, placeData.direccion || null, placeData.edificio || null, placeData.aula || null]
     );
 
-    const created = await this.findById(res.rows[0].id_site);
+    const newId = res.rows[0]?.id_site || res.rows[0]?.id;
+    const created = await this.findById(Number(newId));
     if (!created) {
-      throw new Error('Error al recuperar el sitio creado en PostgreSQL');
+      throw new Error('Error al recuperar el sitio creado');
     }
     return created;
+  }
+
+  // Actualiza los datos de un lugar existente
+  async update(id: number, placeData: Partial<Place>): Promise<Place | null> {
+    const existing = await this.findById(id);
+    if (!existing) return null;
+
+    const name = placeData.nombre !== undefined ? placeData.nombre : existing.nombre;
+    const address = placeData.direccion !== undefined ? placeData.direccion : existing.direccion;
+    const building = placeData.edificio !== undefined ? placeData.edificio : existing.edificio;
+    const classroom = placeData.aula !== undefined ? placeData.aula : existing.aula;
+
+    await pool.query(
+      'UPDATE site SET name = $1, address = $2, building = $3, classroom = $4 WHERE id_site = $5',
+      [name, address, building, classroom, Number(id)]
+    );
+
+    return this.findById(id);
+  }
+
+  // Elimina un lugar por su identificador
+  async delete(id: number): Promise<boolean> {
+    const res = await pool.query('DELETE FROM site WHERE id_site = $1', [Number(id)]);
+    return (res.rowCount ?? 0) > 0;
   }
 }

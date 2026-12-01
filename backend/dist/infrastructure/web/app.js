@@ -39,8 +39,11 @@ const UpdateUserUseCase_1 = require("../../application/use-cases/users/UpdateUse
 // Importa el caso de uso para cambiar estado de usuario
 const ToggleUserStatusUseCase_1 = require("../../application/use-cases/users/ToggleUserStatusUseCase");
 const path_1 = __importDefault(require("path"));
-// Importa el caso de uso para consultar lugares
+// Importa los casos de uso para catálogo de lugares
 const GetPlacesUseCase_1 = require("../../application/use-cases/places/GetPlacesUseCase");
+const CreatePlaceUseCase_1 = require("../../application/use-cases/places/CreatePlaceUseCase");
+const UpdatePlaceUseCase_1 = require("../../application/use-cases/places/UpdatePlaceUseCase");
+const DeletePlaceUseCase_1 = require("../../application/use-cases/places/DeletePlaceUseCase");
 // Importa el caso de uso para consultar recursos públicos
 const GetResourcesUseCase_1 = require("../../application/use-cases/resources/GetResourcesUseCase");
 // Importa el caso de uso para crear recursos públicos
@@ -115,8 +118,11 @@ function createApp() {
     const updateUserUseCase = new UpdateUserUseCase_1.UpdateUserUseCase(userAdapter);
     // Instancia el caso de uso de alternar estado de usuario
     const toggleUserStatusUseCase = new ToggleUserStatusUseCase_1.ToggleUserStatusUseCase(userAdapter);
-    // Instancia el caso de uso para listar lugares
+    // Instancia los casos de uso para gestión completa de lugares (CRUD)
     const getPlacesUseCase = new GetPlacesUseCase_1.GetPlacesUseCase(placeAdapter);
+    const createPlaceUseCase = new CreatePlaceUseCase_1.CreatePlaceUseCase(placeAdapter);
+    const updatePlaceUseCase = new UpdatePlaceUseCase_1.UpdatePlaceUseCase(placeAdapter);
+    const deletePlaceUseCase = new DeletePlaceUseCase_1.DeletePlaceUseCase(placeAdapter);
     // Instancia el caso de uso para consultar recursos públicos
     const getResourcesUseCase = new GetResourcesUseCase_1.GetResourcesUseCase(resourceAdapter);
     // Instancia el caso de uso para crear y subir recursos públicos
@@ -125,8 +131,8 @@ function createApp() {
     const userController = new UserController_1.UserController(userAdapter, listUsersUseCase, createUserUseCase, updateUserUseCase, toggleUserStatusUseCase);
     // Instancia el controlador de eventos con sus casos de uso
     const eventController = new EventController_1.EventController(eventAdapter, getEventsUseCase, getEventByIdUseCase, createEventUseCase, updateEventUseCase, deleteEventUseCase);
-    // Instancia el controlador de lugares con su caso de uso
-    const placeController = new PlaceController_1.PlaceController(getPlacesUseCase);
+    // Instancia el controlador de lugares con soporte CRUD completo
+    const placeController = new PlaceController_1.PlaceController(getPlacesUseCase, createPlaceUseCase, updatePlaceUseCase, deletePlaceUseCase);
     // Instancia el controlador de recursos públicos con sus casos de uso
     const resourceController = new ResourceController_1.ResourceController(getResourcesUseCase, createResourceUseCase);
     // Instancia el adaptador de citas de psicología vinculado a los usuarios de la base de datos
